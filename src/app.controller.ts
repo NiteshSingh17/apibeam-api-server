@@ -113,7 +113,7 @@ export class AppController {
     return this.handleHttpRequest(
       roomId,
       {
-        ...body,
+        body: body,
         route: route,
       },
       res,
