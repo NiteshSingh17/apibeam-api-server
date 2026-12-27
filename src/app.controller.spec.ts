@@ -34,6 +34,8 @@ describe('options in the URL', () => {
     ['?model=gemini-2.5-pro', { provider: 'gemini' }],
     ['?model=o3', { provider: 'chatgpt' }],
     ['?model=glm-4.6', { provider: 'zai' }],
+    ['?provider=deepseek', { provider: 'deepseek' }],
+    ['?model=deepseek-chat', { provider: 'deepseek' }],
     ['?provider=zai&model=anything', { provider: 'zai' }],
   ])('reads "%s"', async (query, options) => {
     await post(`/app/room/chat/completions${query}`).expect(200);

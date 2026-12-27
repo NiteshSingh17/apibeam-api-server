@@ -12,6 +12,7 @@ const MODEL_PROVIDERS: [RegExp, string][] = [
   [/^claude/, 'claude'],
   [/^gemini/, 'gemini'],
   [/^(glm|zai)/, 'zai'],
+  [/^deepseek/, 'deepseek'],
 ];
 
 const readText = (query: Record<string, unknown>, name: string) => {

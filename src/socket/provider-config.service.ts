@@ -14,7 +14,7 @@ export interface ProviderConfig {
   providers: Record<string, ProviderSettings>;
 }
 
-export const PROVIDERS = ['chatgpt', 'claude', 'gemini', 'zai'];
+export const PROVIDERS = ['chatgpt', 'claude', 'gemini', 'zai', 'deepseek'];
 const REQUIRED_SELECTORS = ['input', 'sendButton'];
 const WATCH_INTERVAL_MS = 5000;
 

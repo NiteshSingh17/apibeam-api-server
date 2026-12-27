@@ -69,6 +69,23 @@
         "sendButton": ["#send-message-button", "button[type=\"submit\"]"]
       },
       "parser": "local"
+    },
+    "deepseek": {
+      "urls": {
+        "newChat": "https://chat.deepseek.com",
+        "temporaryChat": "https://chat.deepseek.com"
+      },
+      "selectors": {
+        "input": [
+          "textarea[placeholder*=\"deepseek\" i]",
+          "textarea.ds-scroll-area"
+        ],
+        "sendButton": [
+          "div[role=\"button\"].ds-button--primary.ds-button--circle",
+          "button.ds-button--primary"
+        ]
+      },
+      "parser": "local"
     }
   }
 }
