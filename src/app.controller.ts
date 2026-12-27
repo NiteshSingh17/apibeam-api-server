@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -15,6 +16,7 @@ import {
 } from '@nestjs/common';
 import { SocketGateway } from './socket/socket.gateway';
 import { Request, Response } from 'express';
+import { readRequestOptions } from './common/request-options';
 
 const getTrimRoute = (route: string) => {
   const regex = /\/app\/([^\/]+)\/([^\/]+)/g;
@@ -70,14 +72,31 @@ export class AppController {
       .replace(/'/g, '&#039;');
   }
 
-  private async handleHttpRequest(roomId: string, payload: any, res: Response) {
+  private async handleHttpRequest(
+    roomId: string,
+    payload: any,
+    query: Record<string, unknown>,
+    res: Response,
+  ) {
     try {
-      const response = await this.gateway.sendToRoomAndWait(roomId, payload);
+      const { model, ...options } = readRequestOptions(query);
+      const message = { ...payload, options };
+      if (model && message.body && typeof message.body === 'object') {
+        message.body = { ...message.body, model };
+      }
+      const response = await this.gateway.sendToRoomAndWait(roomId, message);
       res.status(200).json(response);
     } catch (error) {
       if (error instanceof GatewayTimeoutException) {
         const html = this.buildTimeoutHtml(error.message);
         res.status(504).type('text/html').send(html);
+        return;
+      }
+      if (error instanceof BadRequestException) {
+        res
+          .status(400)
+          .type('application/json')
+          .send(JSON.stringify({ error: { message: error.message } }));
         return;
       }
       if (error instanceof BadGatewayException) {
@@ -95,6 +114,7 @@ export class AppController {
   async test(
     @Param('roomId') roomId: string,
     @Query('message') message: string,
+    @Query() query: any,
     @Res() res: Response,
   ) {
     return this.handleHttpRequest(
@@ -106,6 +126,7 @@ export class AppController {
         body: message,
         route: 'responses',
       },
+      query,
       res,
     );
   }
@@ -124,6 +145,7 @@ export class AppController {
         ...body,
         route: route,
       },
+      request.query,
       res,
     );
   }
@@ -142,6 +164,7 @@ export class AppController {
         body: body,
         route: route,
       },
+      request.query,
       res,
     );
   }
@@ -160,6 +183,7 @@ export class AppController {
         ...body,
         route: route,
       },
+      request.query,
       res,
     );
   }
@@ -178,6 +202,7 @@ export class AppController {
         ...body,
         route: route,
       },
+      request.query,
       res,
     );
   }
@@ -196,6 +221,7 @@ export class AppController {
         ...body,
         route: route,
       },
+      request.query,
       res,
     );
   }
