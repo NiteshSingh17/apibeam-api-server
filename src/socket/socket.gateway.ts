@@ -3,9 +3,17 @@ import {
   SubscribeMessage,
   MessageBody,
   WebSocketServer,
+  ConnectedSocket,
 } from '@nestjs/websockets';
 import { GatewayTimeoutException } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+
+interface InactivityData {
+  inactivityTimer?: NodeJS.Timeout;
+  inactivityListener?: (...args: unknown[]) => void;
+}
+
+const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
 
 @WebSocketGateway({
   cors: { origin: '*' },
@@ -64,20 +72,41 @@ export class SocketGateway {
     }
   }
 
+  private resetInactivityTimer(socket: Socket) {
+    const data = socket.data as InactivityData;
+    clearTimeout(data.inactivityTimer);
+    data.inactivityTimer = setTimeout(() => {
+      delete data.inactivityTimer;
+      socket.disconnect(true);
+    }, INACTIVITY_TIMEOUT_MS);
+  }
+
   // When API tells user to join room
   joinRoom(client: Socket, roomId: string) {
     client.join(roomId);
     console.log(`Client ${client.id} joined room: ${roomId}`);
     this.server.to(roomId).emit('roomJoined', { roomId });
+    this.resetInactivityTimer(client);
   }
 
   // Socket connected
-  handleConnection(socket: Socket) {
+  handleConnection(@ConnectedSocket() socket: Socket) {
     console.log('Client connected:', socket.id);
+    const data = socket.data as InactivityData;
+    data.inactivityListener = () => this.resetInactivityTimer(socket);
+    socket.onAny(data.inactivityListener);
+    this.resetInactivityTimer(socket);
   }
 
   // Socket disconnected
-  handleDisconnect(socket: Socket) {
+  handleDisconnect(@ConnectedSocket() socket: Socket) {
     console.log('Client disconnected:', socket.id);
+    const data = socket.data as InactivityData;
+    clearTimeout(data.inactivityTimer);
+    delete data.inactivityTimer;
+    if (data.inactivityListener) {
+      socket.offAny(data.inactivityListener);
+      delete data.inactivityListener;
+    }
   }
 }
