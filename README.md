@@ -95,6 +95,7 @@ This single command will:
 |----------|---------|-------------|
 | `PORT` | `3000` | Port the HTTP server listens on |
 | `NODE_ENV` | — | Set to `dev` to allow CORS from any origin |
+| `PROVIDER_CONFIG_PATH` | `config/providers.json` | Path to the provider config file |
 
 **Example: run on a custom port**
 
@@ -149,6 +150,24 @@ curl -X POST http://localhost:3000/app/<roomId>/v1/chat/completions \
 
 ---
 
+### Choosing a Provider, Model or Temporary Chat
+
+Add these query parameters to any `/app/:roomId/*` URL. They apply to that request only.
+
+| Parameter | Values | Description |
+|-----------|--------|-------------|
+| `provider` | `chatgpt`, `claude`, `gemini`, `zai`, `deepseek` | Site that answers the request |
+| `model` | e.g. `gemini-2.5-pro` | Model to use. The provider is worked out from the name when `provider` is not set |
+| `temporary` | `true` / `false` | Use a temporary chat |
+
+```
+POST /app/:roomId/v1/chat/completions?provider=gemini&temporary=true
+```
+
+They also work in a library's base URL, for example `http://localhost:3000/app/<roomId>?provider=gemini`. Values that are not recognised return a `400` JSON error.
+
+---
+
 ### Streaming Support
 
 Add `"stream": true` to any POST body (or `?stream=true` as a query param) to receive a **Server-Sent Events (SSE)** stream instead of a single JSON response.
@@ -175,11 +194,19 @@ Called by the extension after connecting via Socket.IO to join a relay room. Onc
 
 | Direction | Event | Payload | Description |
 |-----------|-------|---------|-------------|
-| Server → Client | `serverMessage` | `{ route, body, model, … }` | Forwarded HTTP request payload |
-| Client → Server | `clientResponse` | `{ roomId, message }` | AI response from the browser |
+| Server → Client | `serverMessage` | `{ requestId, route, body, options, … }` | Forwarded HTTP request payload |
+| Client → Server | `clientResponse` | `{ roomId, requestId, message }` | AI response from the browser |
+| Client → Server | `clientFailure` | `{ roomId, requestId, provider, code }` | The extension could not complete the request; the caller gets a `502` JSON error |
+| Server → Client | `providerConfig` | `{ version, providers }` | Provider settings, sent after joining and when the config file changes |
 | Server → Client | `roomJoined` | `{ roomId }` | Confirmation after joining a room |
 
 **Timeout:** If no `clientResponse` is received within **60 seconds**, the server returns a `504 Gateway Timeout` HTML response with setup instructions.
+
+**Inactivity:** Clients that are idle for **30 minutes** are disconnected.
+
+### Provider Config
+
+`config/providers.json` holds the URLs and page selectors for each provider. Changes are picked up without a restart. If an edit is invalid, the last valid config stays in use.
 
 ---
 
@@ -194,9 +221,12 @@ src/
 ├── socket/
 │   ├── socket.gateway.ts            # WebSocket gateway (room management, relay logic)
 │   ├── socket.controller.ts         # REST endpoint to join a room
+│   ├── provider-config.service.ts   # Loads and validates config/providers.json
 │   └── socket.module.ts             # Socket feature module
 └── common/
+    ├── request-options.ts           # Reads provider, model and temporary from the URL
     └── middlewares/
+        ├── base-url-query.middleware.ts # Supports options in a library's base URL
         └── stream.middleware.ts     # SSE streaming middleware
 ```
 
