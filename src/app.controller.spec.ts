@@ -28,7 +28,10 @@ describe('options in the URL', () => {
   it.each([
     ['', {}],
     ['?provider=gemini', { provider: 'gemini' }],
-    ['?provider=Claude&temporary=true', { provider: 'claude', temporary: true }],
+    [
+      '?provider=Claude&temporary=true',
+      { provider: 'claude', temporary: true },
+    ],
     ['?temporary=false', { temporary: false }],
     ['?temporary', { temporary: true }],
     ['?model=gemini-2.5-pro', { provider: 'gemini' }],
@@ -94,4 +97,20 @@ describe('options in the URL', () => {
     await request(app.getHttpServer()).get('/app/room/models?options=x');
     expect(send.mock.calls[1][1].options).toEqual({});
   });
+
+  it.each(['get', 'post', 'put', 'patch', 'delete'] as const)(
+    'sends the %s data inside body',
+    async (method) => {
+      const call = request(app.getHttpServer())[method](
+        '/app/room/v1/responses',
+      );
+      const data = { prompt: 'hi' };
+      await (method === 'get' ? call.query(data) : call.send(data)).expect(200);
+      expect(send.mock.calls[0][1]).toEqual({
+        body: data,
+        route: 'v1/responses',
+        options: {},
+      });
+    },
+  );
 });
