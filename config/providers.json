@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "providers": {
+    "chatgpt": {
+      "urls": {
+        "newChat": "https://chatgpt.com",
+        "temporaryChat": "https://chatgpt.com?temporary-chat=true"
+      },
+      "selectors": {
+        "input": [
+          "[data-app-shell-active-page=\"true\"] [data-composer-input] [contenteditable=\"true\"]",
+          "#prompt-textarea",
+          "textarea[data-mobile-composer-prompt]"
+        ],
+        "formInput": ["[name=\"prompt-textarea\"]"],
+        "sendButton": [
+          "[data-app-shell-active-page=\"true\"] button[data-composer-primary-action]:not([data-composer-voice-start])",
+          "#composer-submit-button",
+          "button[data-composer-submit]"
+        ]
+      },
+      "labels": {
+        "thinkingToggle": ["Think"]
+      },
+      "parser": "local"
+    },
+    "claude": {
+      "urls": {
+        "newChat": "https://claude.ai/new",
+        "temporaryChat": "https://claude.ai/new?incognito="
+      },
+      "selectors": {
+        "input": [
+          "[data-testid=\"chat-input\"][contenteditable=\"true\"]",
+          "div[contenteditable=\"true\"].ProseMirror"
+        ],
+        "sendButton": [
+          "button[data-testid=\"chat-input-send\"]",
+          "button[aria-label=\"Send message\"]"
+        ]
+      },
+      "parser": "local"
+    },
+    "gemini": {
+      "urls": {
+        "newChat": "https://gemini.google.com/app",
+        "temporaryChat": "https://gemini.google.com/app"
+      },
+      "selectors": {
+        "input": [
+          "rich-textarea .ql-editor[contenteditable=\"true\"]",
+          "[data-test-id=\"prompt-input\"][contenteditable=\"true\"]"
+        ],
+        "sendButton": [
+          ".send-button:not(.stop)",
+          "button[data-test-id=\"send-button\"]"
+        ],
+        "temporaryChatButton": ["[data-test-id=\"temp-chat-button\"]"]
+      },
+      "parser": "local"
+    },
+    "zai": {
+      "urls": {
+        "newChat": "https://chat.z.ai",
+        "temporaryChat": "https://chat.z.ai?temporary-chat=true"
+      },
+      "selectors": {
+        "input": ["#chat-input"],
+        "sendButton": ["#send-message-button", "button[type=\"submit\"]"]
+      },
+      "parser": "local"
+    },
+    "deepseek": {
+      "urls": {
+        "newChat": "https://chat.deepseek.com",
+        "temporaryChat": "https://chat.deepseek.com"
+      },
+      "selectors": {
+        "input": [
+          "textarea[placeholder*=\"deepseek\" i]",
+          "textarea.ds-scroll-area"
+        ],
+        "sendButton": [
+          "div[role=\"button\"].ds-button--primary.ds-button--circle",
+          "button.ds-button--primary"
+        ]
+      },
+      "parser": "local"
+    }
+  }
+}
